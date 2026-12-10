@@ -52,7 +52,7 @@ header{text-align:center;padding:30px 0 0}
 </svg>
 <div class="col">
   <header><img class="logo" src="img/logo.png" alt="TALOR · כל מה שמרגש" width="563" height="212"></header>
-  <div class="hero">
+  <div class="hero" id="heroBox">
     <div>
       <h1>זיכרון שנחרט באהבה</h1>
       <p>סידור עם תמונה ומילים שלכם, חרוטים על הכריכה.</p>
@@ -404,7 +404,7 @@ $('orderForm').addEventListener('submit',async e=>{
     const pay=PAY[S.sides+(S.del==='point'?'point':'')];$('payBtn').href=pay;
     if(S.qty>1||pay.startsWith('PASTE')){$('payBtn').classList.add('hide');$('doneText').textContent='התמונה והפרטים הגיעו אליי. אשלח לכם בוואטסאפ קישור לתשלום והדמיה לאישור.'}
     $('waBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent('היי טלאור, שלחתי עכשיו הזמנה לסידור בחריטה אישית ♡ ('+$('name').value.trim()+')');
-    $('wizard').classList.add('hide');$('done').classList.remove('hide');
+    $('wizard').classList.add('hide');$('done').classList.remove('hide');$('heroBox').classList.add('hide');scrollTo({top:0,behavior:'smooth'});
   }catch(err){
     /* if the form can't be sent (no internet, or this is not the live Netlify site): finish the order on WhatsApp instead */
     const m=MODELS[S.m],L=['שלום טלאור, אני רוצה להזמין סידור בחריטה אישית ♡','','כריכה: '+(m?m.name:''),'חריטה: '+(S.sides===2?'שני צדדים':'צד אחד'),'משפט קדמי: '+($('line_front').value.trim()||'—')];
@@ -418,7 +418,7 @@ $('orderForm').addEventListener('submit',async e=>{
     $('doneH').textContent='עוד צעד קטן';
     $('doneText').textContent='לחצו לשליחת ההזמנה אליי בוואטסאפ, וצרפו שם את התמונה. אחזור אליכם עם הדמיה לאישור.';
     $('done').insertBefore($('waBtn'),$('payBtn'));
-    $('wizard').classList.add('hide');$('done').classList.remove('hide');
+    $('wizard').classList.add('hide');$('done').classList.remove('hide');$('heroBox').classList.add('hide');scrollTo({top:0,behavior:'smooth'});
   }
 });
 render();
