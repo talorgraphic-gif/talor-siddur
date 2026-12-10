@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>TALOR · ניהול הזמנות סידורים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500&family=Assistant:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm private workspace in the TALOR palette · IDEA: an order book · LAYOUT: stock strip, tabs, order cards */
+:root{--bg:#F9EEE4;--paper:#FFFDFA;--ink:#2E2826;--soft:#8A7D77;--line:#E6DBD1;--rose:#C98F87;--rose-l:#F6EAE6;--green:#6E8F72;--green-l:#E7EFE6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'Lia Anita','Assistant',system-ui,sans-serif}
+h1,h2{font-family:'Lia Shaharit','Frank Ruhl Libre',serif;font-weight:400;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+header img{width:96px;height:auto}
+header h1{font-size:22px}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hide{display:none!important}
+input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;background:#fff}
+.login{max-width:360px;margin:60px auto;text-align:center}
+.login img{width:130px;margin-bottom:14px}
+.login .btn{width:100%;margin-top:12px}
+.err{color:#a5463d;font-size:14px;min-height:1.2em;margin-top:8px}
+.stock h2,.orders h2{font-size:21px;margin-bottom:10px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.srow:last-of-type{border-bottom:0}
+.srow .n{flex:1}
+.srow .ctl{display:flex;align-items:center;gap:8px}
+.srow .ctl button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px}
+.srow .ctl b{min-width:26px;text-align:center;font-size:18px}
+.srow .out{color:var(--rose);font-size:13px}
+.stockBar{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.tabs{display:flex;gap:8px;margin:22px 0 12px;flex-wrap:wrap}
+.tab{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab i{font-style:normal;opacity:.7;margin-inline-start:4px}
+.order{margin-bottom:12px}
+.otop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.otop h3{margin:0;font-size:18px;font-family:'Frank Ruhl Libre',serif;font-weight:500}
+.date{font-size:13px;color:var(--soft)}
+.badge{font-size:13px;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.badge.pending{background:var(--rose-l);color:#9a5a52}
+.badge.paid{background:var(--green-l);color:var(--green)}
+.badge.cancelled{background:#eee;color:#777}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0;font-size:15px}
+dt{color:var(--soft)}
+dd{margin:0}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.photos a{display:block;width:84px;height:84px;border-radius:10px;background:var(--rose-l) center/cover no-repeat;border:1px solid var(--line);font-size:12px;color:var(--soft);text-decoration:none;display:grid;place-items:center;text-align:center}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--soft);padding:30px 0}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:9}
+a.wa{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="login card" id="login">
+    <img src="img/logo.png" alt="TALOR" width="563" height="212">
+    <h1 style="font-size:22px">ניהול הזמנות סידורים</h1>
+    <input type="password" id="pass" placeholder="סיסמה" autocomplete="current-password" style="margin-top:16px">
+    <button class="btn dark" id="enter">כניסה</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="app" class="hide">
+    <header>
+      <img src="img/logo.png" alt="TALOR" width="563" height="212">
+      <h1>ניהול הזמנות</h1>
+      <button class="btn sm" id="refresh">רענון</button>
+    </header>
+
+    <section class="card stock">
+      <h2>מלאי</h2>
+      <div id="stockRows"></div>
+      <div class="stockBar hide" id="stockBar"><button class="btn sm" id="stockUndo">ביטול</button><button class="btn sm dark" id="stockSave">שמירת מלאי</button></div>
+    </section>
+
+    <section class="orders">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-f="pending">ממתינות לתשלום<i id="c-pending"></i></button>
+        <button class="tab" data-f="paid">שולמו<i id="c-paid"></i></button>
+        <button class="tab" data-f="cancelled">בוטלו<i id="c-cancelled"></i></button>
+      </div>
+      <div id="list"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+const NAMES={dovdevan:'קורדרוי דובדבן',stone:'קורדרוי אבן בז׳',beton:'בטון ניוד פנינה',kashmir:'קשמיר חום',bat:'לבת ישראל · קשמיר שמנת'};
+const $=id=>document.getElementById(id);
+let PASS='',ORDERS=[],STOCK={},DRAFT=null,FILTER='pending';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+try{PASS=sessionStorage.getItem('talorAdmin')||''}catch(e){}
+
+async function api(method,body){
+  const r=await fetch('/api/admin',{method,headers:{'x-admin-pass':PASS,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||r.status);
+  return d;
+}
+async function load(){
+  const d=await api('GET');ORDERS=d.orders||[];STOCK=d.stock||{};DRAFT=null;draw();
+}
+async function login(){
+  PASS=$('pass').value.trim()||PASS;$('loginErr').textContent='';
+  try{await load();try{sessionStorage.setItem('talorAdmin',PASS)}catch(e){}$('login').classList.add('hide');$('app').classList.remove('hide')}
+  catch(e){$('loginErr').textContent=e.message==='wrong-password'?'הסיסמה לא נכונה':e.message==='no-password-set'?'עוד לא הוגדרה סיסמה בנטליפיי (ADMIN_PASSWORD)':'אין חיבור. נסי שוב בעוד רגע';PASS=''}
+}
+$('enter').onclick=login;$('pass').onkeydown=e=>{if(e.key==='Enter')login()};
+if(PASS)login();
+
+function draw(){
+  const st=DRAFT||STOCK;
+  $('stockRows').innerHTML=Object.keys(NAMES).map(k=>`<div class="srow"><span class="n">${NAMES[k]}${(st[k]||0)<1?' <span class="out">· אזל</span>':''}</span><span class="ctl"><button data-k="${k}" data-d="-1" aria-label="פחות">−</button><b>${st[k]||0}</b><button data-k="${k}" data-d="1" aria-label="עוד">+</button></span></div>`).join('');
+  $('stockBar').classList.toggle('hide',!DRAFT);
+  ['pending','paid','cancelled'].forEach(f=>$('c-'+f).textContent='('+ORDERS.filter(o=>o.status===f).length+')');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.f===FILTER));
+  const list=ORDERS.filter(o=>o.status===FILTER);
+  $('list').innerHTML=list.length?list.map(card).join(''):`<div class="empty">${FILTER==='pending'?'אין הזמנות שממתינות לתשלום':FILTER==='paid'?'עוד אין הזמנות ששולמו':'אין הזמנות שבוטלו'}</div>`;
+}
+function card(o){
+  const dt=new Date(o.createdAt),when=isNaN(dt)?'':dt.toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+  const phone=String(o.phone||'').replace(/\D/g,'').replace(/^0/,'972');
+  const back=o.sides==='שני צדדים'?(o.backType==='שם'?'שם: '+o.backName:o.backType==='משפט / כיתוב'?'כיתוב: '+o.backText:o.backType==='מזמור / פסוק'?'מזמור: '+o.backPsalm:'תמונה'+(o.lineBack?' + '+o.lineBack:'')):'';
+  const ph=[o.photoFront&&['קדמי',o.photoFront],o.photoBack&&['אחורי',o.photoBack]].filter(Boolean);
+  const rows=[['סידור',o.model],['חריטה',o.sides+(o.quantity>1?' × '+o.quantity:'')],['משפט קדמי',o.lineFront],['צד אחורי',back],['משלוח',o.delivery+(o.city?' · '+o.city:'')],['סה״כ',o.total],['הערות',o.notes]].filter(r=>r[1]);
+  const acts=o.status==='pending'?`<button class="btn sm green" data-a="paid" data-id="${esc(o.id)}">שולם ✓ (מוריד מלאי)</button><button class="btn sm" data-a="cancelled" data-id="${esc(o.id)}">ביטול הזמנה</button>`
+    :o.status==='paid'?`<button class="btn sm" data-a="pending" data-id="${esc(o.id)}">החזרה ל״ממתינה״ (מחזיר למלאי)</button>`
+    :`<button class="btn sm" data-a="pending" data-id="${esc(o.id)}">שחזור</button><button class="btn sm" data-a="delete" data-id="${esc(o.id)}">מחיקה לצמיתות</button>`;
+  return `<div class="card order"><div class="otop"><div><h3>${esc(o.name)}</h3><div class="date">${esc(when)} · <a class="wa" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">${esc(o.phone)}</a></div></div><span class="badge ${esc(o.status)}">${o.status==='pending'?'ממתינה לתשלום':o.status==='paid'?'שולם':'בוטלה'}</span></div>
+  <dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+  ${ph.length?`<div class="photos">${ph.map(p=>`<a href="${esc(p[1])}" target="_blank" rel="noopener" style="background-image:url('${esc(p[1])}')"><span style="background:rgba(255,253,250,.85);border-radius:6px;padding:0 6px">${p[0]}</span></a>`).join('')}</div>`:''}
+  <div class="acts">${acts}</div></div>`;
+}
+$('tabs').onclick=e=>{const t=e.target.closest('[data-f]');if(t){FILTER=t.dataset.f;draw()}};
+$('list').onclick=async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='delete'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח? לחצי שוב';return}
+  b.disabled=true;
+  try{
+    if(a==='delete'){await api('POST',{action:'delete',id});ORDERS=ORDERS.filter(o=>o.id!==id);toast('נמחקה')}
+    else{const d=await api('POST',{action:'setStatus',id,status:a});ORDERS=ORDERS.map(o=>o.id===id?d.order:o);STOCK=d.stock;DRAFT=null;toast(a==='paid'?'סומן כשולם, המלאי עודכן':a==='cancelled'?'ההזמנה בוטלה':'הוחזרה לממתינות')}
+    draw();
+  }catch(err){b.disabled=false;toast('לא הצליח, נסי שוב')}
+};
+$('stockRows').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;DRAFT=DRAFT||{...STOCK};DRAFT[b.dataset.k]=Math.max(0,(DRAFT[b.dataset.k]||0)+Number(b.dataset.d));draw()};
+$('stockUndo').onclick=()=>{DRAFT=null;draw()};
+$('stockSave').onclick=async()=>{try{const d=await api('POST',{action:'setStock',stock:DRAFT});STOCK=d.stock;DRAFT=null;draw();toast('המלאי נשמר')}catch(e){toast('לא נשמר, נסי שוב')}};
+$('refresh').onclick=()=>load().then(()=>toast('עודכן')).catch(()=>toast('אין חיבור'));
+}
+</script>
+</body>
+</html>

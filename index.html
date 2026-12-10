@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TALOR · סידור בחריטה אישית</title>
+<meta name="claude:search" content="A quiet, elegant order page for personalized engraved prayer books (siddur). A short four-step order: choose a cover from photos, choose one or two engraved sides, upload a photo and a sentence, then fill in details and continue to payment. Cream background, thin lines and a serif look, in Hebrew.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Assistant:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, tender, respectful keepsake
+   IDEA: a page from a fine prayer book, with an order card that turns one page at a time
+   PICTURE: a modest photo of the real engraved siddur beside the title
+   COLOUR/TYPE: warm cream, ink, soft rose accent, hairlines · Lia Shaharit / Frank Ruhl, Lia Anita / Assistant
+   LAYOUT: short hero, then a 4-step order card; one step on screen at a time */
+:root{--bg:#F9EEE4;--peach:#E9B9AF;--dusty:#B9C6D3;--sand:#EFDFD2;--paper:#FFFDFA;--ink:#2E2826;--soft:#8A7D77;--line:#E6DBD1;--rose:#C98F87;--rose-l:#F6EAE6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.7 'Lia Anita','Assistant',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Lia Shaharit','Frank Ruhl Libre',Georgia,serif;font-weight:400;margin:0}
+.col{max-width:520px;margin:0 auto;padding:0 20px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{text-align:center;padding:30px 0 0}
+.logo{width:130px;height:auto}
+.hero{display:grid;grid-template-columns:1fr 130px;gap:18px;align-items:center;padding:26px 0 30px}
+.hero h1{font-size:clamp(30px,8vw,40px);line-height:1.15}
+.hero p{color:var(--soft);font-size:15px;margin:8px 0 0;line-height:1.6}
+.hero img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:3px;display:block;box-shadow:0 8px 22px rgba(60,40,30,.12)}
+.price{font-size:15px;margin-top:10px}
+.price b{font-family:'Frank Ruhl Libre',serif;font-weight:500}
+</style>
+<style>
+.paper{position:fixed;pointer-events:none;z-index:-1}
+.paper.tr{top:0;right:0;width:min(70vw,340px)}
+.paper.bl{bottom:0;left:0;width:min(70vw,340px)}
+.paper.ml{top:38%;left:-30px;width:min(30vw,140px)}
+</style>
+<svg class="paper tr" viewBox="0 0 360 300" aria-hidden="true">
+  <path d="M360 0H120c20 40 70 60 120 70 60 12 100 50 120 110z" fill="var(--dusty)" opacity=".55"/>
+  <path d="M360 0H40c10 60 70 90 140 100 80 12 140 60 180 140z" fill="var(--peach)" opacity=".6" transform="translate(0,-40)"/>
+</svg>
+<svg class="paper ml" viewBox="0 0 140 260" aria-hidden="true"><path d="M0 0c60 30 80 80 60 130-18 50 10 90 50 130H0z" fill="var(--sand)"/></svg>
+<svg class="paper bl" viewBox="0 0 380 260" aria-hidden="true">
+  <path d="M0 260h380c-30-50-90-70-160-80C140 168 60 120 0 40z" fill="var(--peach)" opacity=".5"/>
+  <path d="M0 260h240c-20-40-60-55-110-60C70 194 30 160 0 110z" fill="var(--dusty)" opacity=".5"/>
+</svg>
+<div class="col">
+  <header><img class="logo" src="img/logo.png" alt="TALOR · כל מה שמרגש" width="563" height="212"></header>
+  <div class="hero">
+    <div>
+      <h1>זיכרון שנחרט באהבה</h1>
+      <p>סידור עם תמונה ומילים שלכם, חרוטים על הכריכה.</p>
+      <div class="price"><span style="white-space:nowrap">צד אחד <b>135 ₪</b></span><br><span style="white-space:nowrap">שני צדדים <b>155 ₪</b></span></div>
+    </div>
+    <img src="img/hero.jpg" alt="סידור עם חריטה של תמונה ומשפט" width="1000" height="1250">
+  </div>
+</div>
+
+<style>
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:20px 18px 22px;box-shadow:0 10px 30px rgba(60,40,30,.05)}
+.prog{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.prog i{height:3px;border-radius:2px;background:var(--line);transition:background .3s}
+.prog i.on{background:var(--rose)}
+.stepName{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--soft);margin-bottom:16px}
+.step h2{font-size:25px;margin-bottom:4px}
+.step .sub{color:var(--soft);font-size:15px;margin:0 0 16px}
+.covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.cv{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:center}
+.cv img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:3px;outline:2px solid transparent;outline-offset:3px;transition:outline-color .2s}
+.cv{position:relative}
+.cv .zoom{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;background:rgba(255,253,250,.9);display:grid;place-items:center}
+.cv .zoom svg{width:13px;height:13px;stroke:var(--ink);fill:none;stroke-width:1.6}
+.cv b{display:block;font-size:13px;font-weight:600;line-height:1.3;margin-top:7px}
+.cv small{display:block;font-size:12px;color:var(--soft);line-height:1.3}
+.cv.on img{outline-color:var(--rose)}
+.cv.on b{color:var(--rose)}
+.cv.out img{filter:grayscale(.6);opacity:.5}
+.cv.out small{color:var(--rose);font-weight:600}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(46,40,38,.55);display:flex;align-items:flex-end;justify-content:center}
+.lb .box{background:var(--paper);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:14px 18px 22px;max-height:94vh;overflow:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:600px){.lb{align-items:center}.lb .box{border-radius:24px}}
+.lb .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lb .x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer;color:var(--ink)}
+.lb .pic{position:relative}
+.lb .pic img{width:100%;max-height:60vh;object-fit:contain;display:block;border-radius:4px;background:var(--bg)}
+.lb .arr{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,253,250,.9);font-size:18px;cursor:pointer;color:var(--ink)}
+.lb .arr.r{right:8px}.lb .arr.l{left:8px}
+.lb h3{font-size:24px;margin-top:14px}
+.lb p{color:var(--soft);margin:2px 0 0;font-size:15px}
+.lb .btn{width:100%;margin-top:16px}
+.lb .cnt{font-size:13px;color:var(--soft)}
+.opt{display:flex;align-items:center;gap:14px;width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;margin-bottom:10px;font:inherit;color:var(--ink);cursor:pointer;text-align:right}
+.opt .dot{flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--soft);display:grid;place-items:center}
+.opt.on{border-color:var(--rose);background:var(--rose-l)}
+.opt.on .dot{border-color:var(--rose)}
+.opt.on .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--rose)}
+.opt div{flex:1}
+.opt small{display:block;color:var(--soft);font-size:14px}
+.opt em{font-style:normal;font-family:'Frank Ruhl Libre',serif;font-size:21px;white-space:nowrap}
+.qty{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.qty div{display:flex;align-items:center;gap:12px}
+.qty button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;color:var(--ink)}
+.qty span{min-width:20px;text-align:center;font-weight:600}
+.side-t{font-size:15px;font-weight:600;margin:4px 0 8px}
+.drop{display:flex;align-items:center;gap:14px;border:1px dashed var(--rose);border-radius:14px;background:#fff;padding:12px;cursor:pointer;position:relative}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:2px solid var(--rose-l)}
+.drop .th{flex:none;width:58px;height:58px;border-radius:10px;background:var(--rose-l) center/cover no-repeat;display:grid;place-items:center;color:var(--rose);font-size:24px}
+.drop b{display:block;font-weight:600;font-size:16px}
+.drop small{color:var(--soft);font-size:13px}
+label.f{display:block;font-size:14px;color:var(--soft);margin:14px 0 2px}
+input[type=text],input[type=tel],textarea{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0;font:inherit;font-size:17px;font-weight:400;background:transparent;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-bottom-color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#bcb0aa}
+textarea{resize:vertical;min-height:42px}
+.gap{height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--rose-l);border-color:var(--rose);color:var(--ink);font-weight:600}
+.hint{font-size:14px;color:var(--soft);margin-top:14px;display:flex;gap:6px}
+.hint b{color:var(--rose);font-weight:400}
+.sum{background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:18px;font-size:15px}
+.sum .r{display:flex;justify-content:space-between;gap:8px;color:var(--soft)}
+.sum .t{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.sum .t strong{font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:26px;white-space:nowrap}
+.nav{display:flex;gap:10px;margin-top:22px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:50px;border-radius:999px;background:var(--ink);color:var(--bg);font:400 17px 'Assistant',sans-serif;border:0;cursor:pointer;text-decoration:none}
+.btn.back{flex:0 0 auto;padding:0 20px;background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.55}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.err{color:#a5463d;font-size:14px;text-align:center;min-height:1.2em;margin-top:8px}
+.done{text-align:center;padding:10px 0}
+.done .heart{color:var(--rose);font-size:30px}
+.done h2{font-size:28px;margin:6px 0 8px}
+.done p{color:var(--soft);margin:0}
+.done .btn{width:100%;margin-top:18px}
+.done a.lnk{display:block;margin-top:14px;color:var(--ink);font-size:15px}
+</style>
+<div class="col">
+<form class="card" id="orderForm" name="siddur-order" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data">
+  <input type="hidden" name="form-name" value="siddur-order">
+  <p class="hide"><label>לא למלא <input name="bot-field"></label></p>
+  <input type="hidden" name="model" id="h-model">
+  <input type="hidden" name="model_id" id="h-mid">
+  <input type="hidden" name="sides" id="h-sides">
+  <input type="hidden" name="quantity" id="h-qty" value="1">
+  <input type="hidden" name="total" id="h-total">
+
+  <div id="wizard">
+    <div class="prog" id="prog"><i></i><i></i><i></i><i></i></div>
+    <div class="stepName"><span id="stepNum">שלב 1 מתוך 4</span><span id="runTotal">135 ₪</span></div>
+
+    <div class="step" data-step="1">
+      <h2>בוחרים כריכה</h2>
+      <p class="sub">לחצו על סידור כדי לראות אותו בגדול</p>
+      <div class="covers" id="covers"></div>
+    </div>
+
+    <div class="step hide" data-step="2">
+      <h2>על מה חורטים?</h2>
+      <p class="sub" id="chosenName"></p>
+      <button type="button" class="opt on" data-s="1"><span class="dot"></span><div>צד אחד<small>קדמי</small></div><em>135 ₪</em></button>
+      <button type="button" class="opt" data-s="2"><span class="dot"></span><div>שני הצדדים<small>קדמי ואחורי</small></div><em>155 ₪</em></button>
+      <div class="qty"><span>כמות</span><div><button type="button" id="minus" aria-label="פחות">−</button><span id="q">1</span><button type="button" id="plus" aria-label="עוד">+</button></div></div>
+    </div>
+
+    <div class="step hide" data-step="3">
+      <h2>תמונה ומשפט</h2>
+      <p class="sub">את העיצוב הסופי אני מכינה ושולחת לאישור</p>
+      <div class="side-t" id="frontT">צד קדמי</div>
+      <label class="drop" id="drop-front"><input type="file" name="photo_front" accept="image/*" data-side="front">
+        <span class="th">+</span><span><b>העלאת תמונה</b><small>תמונה ברורה, רצוי על רקע פשוט</small></span></label>
+      <label class="f" for="line_front">משפט לחריטה</label>
+      <input type="text" name="line_front" id="line_front" maxlength="60" placeholder="לעילוי נשמת…">
+      <div id="backBox" class="hide">
+        <div class="gap"></div>
+        <div class="side-t">צד אחורי · מה יהיה כתוב?</div>
+        <div class="chips" id="bkChips">
+          <button type="button" class="chip on" data-b="photo">תמונה</button>
+          <button type="button" class="chip" data-b="name">שם</button>
+          <button type="button" class="chip" data-b="text">משפט / כיתוב</button>
+          <button type="button" class="chip" data-b="psalm">מזמור / פסוק</button>
+        </div>
+        <input type="hidden" name="back_type" id="h-bk" value="תמונה">
+        <div data-bp="photo">
+          <label class="drop" id="drop-back"><input type="file" name="photo_back" accept="image/*" data-side="back">
+            <span class="th">+</span><span><b>העלאת תמונה</b><small>תמונה ברורה, רצוי על רקע פשוט</small></span></label>
+          <label class="f" for="line_back">משפט מתחת לתמונה (לא חובה)</label>
+          <input type="text" name="line_back" id="line_back" maxlength="60">
+        </div>
+        <div data-bp="name" class="hide">
+          <label class="f" for="back_name">השם לחריטה</label>
+          <input type="text" name="back_name" id="back_name" maxlength="40" placeholder="למשל: נתנאל שלום">
+          <label class="f" for="back_name2">שורה נוספת (לא חובה)</label>
+          <input type="text" name="back_name_line" id="back_name2" maxlength="50" placeholder="למשל: בר מצווה · תשפ״ז">
+        </div>
+        <div data-bp="text" class="hide">
+          <label class="f" for="back_text">הכיתוב</label>
+          <textarea name="back_text" id="back_text" maxlength="200" placeholder="ברכה, הקדשה או כל משפט שתרצו"></textarea>
+        </div>
+        <div data-bp="psalm" class="hide">
+          <label class="f">בחרו מזמור או פסוק</label>
+          <div class="chips" id="psChips">
+            <button type="button" class="chip on" data-p="מזמור לתודה">מזמור לתודה</button>
+            <button type="button" class="chip" data-p="ברכת הבית">ברכת הבית</button>
+            <button type="button" class="chip" data-p="ברכת כהנים">ברכת כהנים</button>
+            <button type="button" class="chip" data-p="אשת חיל">אשת חיל</button>
+            <button type="button" class="chip" data-p="שיר המעלות">שיר המעלות</button>
+            <button type="button" class="chip" data-p="אחר">אחר</button>
+          </div>
+          <input type="hidden" name="back_psalm" id="h-ps" value="מזמור לתודה">
+          <label class="f" for="ps_other" id="psOtherL">רוצים משהו אחר? כתבו כאן (לא חובה)</label>
+          <input type="text" name="back_psalm_other" id="ps_other" maxlength="80" placeholder="שם המזמור או הפסוק">
+        </div>
+      </div>
+    </div>
+
+    <div class="step hide" data-step="4">
+      <h2>פרטים אחרונים</h2>
+      <label class="f" for="name">שם מלא</label>
+      <input type="text" name="name" id="name" autocomplete="name">
+      <label class="f" for="phone">טלפון לוואטסאפ</label>
+      <input type="tel" name="phone" id="phone" autocomplete="tel" inputmode="tel">
+      <div class="side-t" style="margin-top:20px">איך תרצו לקבל?</div>
+      <button type="button" class="opt on" data-d="pickup"><span class="dot"></span><div>איסוף עצמי<small>מטירת כרמל, בתיאום</small></div><em>חינם</em></button>
+      <button type="button" class="opt" data-d="point"><span class="dot"></span><div>משלוח לנקודת איסוף<small>נקודה קרובה אליכם</small></div><em>20 ₪</em></button>
+      <div id="cityBox" class="hide"><label class="f" for="city">עיר / יישוב</label><input type="text" name="city" id="city" autocomplete="address-level2"></div>
+      <input type="hidden" name="delivery" id="h-del" value="איסוף עצמי">
+      <label class="f" for="notes">הערות (לא חובה)</label>
+      <textarea name="notes" id="notes" placeholder="עד איזה תאריך צריך, בקשה מיוחדת…"></textarea>
+      <div class="sum">
+        <div class="r"><span id="sModel"></span><span id="sSides"></span></div>
+        <div class="r"><span>משלוח</span><span id="sDel">איסוף עצמי</span></div>
+        <div class="t"><span>סה״כ</span><strong id="sTotal">135 ₪</strong></div>
+      </div>
+      <div class="hint"><b>♡</b><span>לפני החריטה אשלח לכם הדמיה לאישור בוואטסאפ.</span></div>
+    </div>
+
+    <div class="nav">
+      <button type="button" class="btn back hide" id="back">→ חזרה</button>
+      <button type="button" class="btn" id="next">המשך</button>
+      <button type="submit" class="btn hide" id="send">שליחה ומעבר לתשלום</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+
+  <div class="done hide" id="done">
+    <div class="heart">♡</div>
+    <h2 id="doneH">תודה, קיבלתי</h2>
+    <p id="doneText">התמונה והפרטים הגיעו אליי. נשאר רק להשלים את התשלום, ואחזור אליכם בוואטסאפ עם הדמיה לאישור.</p>
+    <a class="btn" id="payBtn" href="#" target="_blank" rel="noopener">למעבר לתשלום</a>
+    <a class="lnk" id="waBtn" href="#" target="_blank" rel="noopener">שאלה? כתבו לי בוואטסאפ</a>
+  </div>
+</form>
+</div>
+
+<div class="lb hide" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbName">
+  <div class="box">
+    <div class="top"><span class="cnt" id="lbCnt"></span><button type="button" class="x" id="lbX" aria-label="סגירה">×</button></div>
+    <div class="pic"><img id="lbImg" alt=""><button type="button" class="arr r" id="lbPrev" aria-label="הקודם">→</button><button type="button" class="arr l" id="lbNext" aria-label="הבא">←</button></div>
+    <h3 id="lbName"></h3><p id="lbDesc"></p>
+    <button type="button" class="btn" id="lbPick">בחירת הסידור הזה</button>
+  </div>
+</div>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;padding:30px 0 0;font-size:13px;color:var(--soft);line-height:1.4}
+.how b{display:block;font-family:'Frank Ruhl Libre',serif;font-weight:400;color:var(--rose);font-size:20px}
+footer{text-align:center;padding:40px 20px 40px;color:var(--soft);font-size:14px}
+footer img{width:84px;height:auto;opacity:.8;display:block;margin:0 auto 8px}
+footer a{color:var(--soft)}
+</style>
+<style>
+.about{margin-top:40px;text-align:center}
+.about .rule{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--rose);font-size:11px}
+.about .rule::before,.about .rule::after{content:"";width:50px;height:1px;background:var(--line)}
+.about h2{font-size:26px;margin-top:14px}
+.about p{color:var(--soft);margin:10px auto 0;max-width:400px;font-size:16px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px;text-align:right}
+.facts div{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px}
+.facts b{display:block;font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:17px}
+.facts span{font-size:14px;color:var(--soft);line-height:1.5;display:block;margin-top:2px}
+</style>
+<div class="col">
+  <div class="about">
+    <div class="rule">✦</div>
+    <h2>כמה מילים ממני</h2>
+    <p>כל סידור יוצא מהסטודיו שלי בטירת כרמל. אני מעצבת בעצמי את החריטה מהתמונה שלכם, שולחת לכם לראות, ורק אחרי שאתם מרגישים שזה בדיוק זה, אני חורטת.</p>
+    <div class="facts">
+      <div><b>עיצוב אישי</b><span>כל תמונה מקבלת עיצוב שמתאים לה</span></div>
+      <div><b>הדמיה לאישור</b><span>נשלחת אליכם בוואטסאפ לפני החריטה</span></div>
+      <div><b>תשלום מאובטח</b><span>דרך morning, בכמה לחיצות</span></div>
+      <div><b>איסוף או משלוח</b><span>איסוף מטירת כרמל, או נקודת איסוף ב־20 ₪</span></div>
+    </div>
+  </div>
+</div>
+<footer>
+  <img src="img/logo.png" alt="TALOR" width="563" height="212">
+  נוצר באהבה, נבחר בשבילך<br>
+  <a href="https://wa.me/972526985136" target="_blank" rel="noopener">052-6985136</a> · <a href="https://instagram.com/talor.design" target="_blank" rel="noopener">talor.design@</a>
+</footer>
+
+<script>
+{
+/* ====== הגדרות ====== */
+const PAY = {            // קישורי תשלום ממורנינג
+  '1': 'https://mrng.to/tDdyI2G3iu',        // צד אחד, איסוף עצמי
+  '2': 'https://mrng.to/K9cXhrTGWI',        // שני צדדים, איסוף עצמי
+  '1point': 'https://mrng.to/K9cXhrTGWI',   // צד אחד + נקודת איסוף (135+20)
+  '2point': 'https://mrng.to/jNoGiaqU5x'    // שני צדדים + נקודת איסוף (155+20)
+};
+const SHIP = { pickup: 0, point: 20 };
+const WA = '972526985136';
+const PRICE = { 1: 135, 2: 155 };
+const MODELS = [   // המלאי האמיתי מגיע מדף הניהול. המספרים כאן משמשים רק אם אין חיבור
+  { id:'dovdevan', name:'קורדרוי דובדבן', desc:'קורדרוי עדין, הטבעה בזהב', img:'img/bordo.jpg', stock:5 },
+  { id:'stone', name:'קורדרוי אבן בז׳', desc:'קורדרוי בגוון טבעי, הטבעה בכסף', img:'img/stone.jpg', stock:5 },
+  { id:'beton', name:'בטון ניוד פנינה', desc:'מרקם בטון רך בגוון ניוד', img:'img/beton.jpg', stock:5 },
+  { id:'kashmir', name:'קשמיר חום', desc:'כריכת קשמיר רכה, כולל קופסה', img:'img/mocha.jpg', stock:8 },
+  { id:'bat', name:'לבת ישראל · קשמיר שמנת', desc:'קשמיר בהיר, ״סידור לבת ישראל״, כולל קופסה', img:'img/bat1.jpg', stock:8 }
+];
+/* ==================== */
+const S={step:1,m:-1,sides:1,qty:1,del:'pickup',bk:'photo',ps:'מזמור לתודה',files:{}};
+const $=id=>document.getElementById(id);
+let cvs=[];
+function drawCovers(){$('covers').innerHTML=MODELS.map((m,i)=>`<button type="button" class="cv${m.stock<1?' out':''}" data-m="${i}"><img src="${m.img}" alt="${m.name}"><span class="zoom" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14M7 5v4M5 7h4"/></svg></span><b>${m.name}</b><small>${m.stock<1?'אזל במלאי':m.stock<=2?'נשארו אחרונים':m.desc}</small></button>`).join('');cvs=[...$('covers').children];}
+drawCovers();
+fetch('/api/stock').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.stock)return;MODELS.forEach(m=>{if(m.id in d.stock)m.stock=d.stock[m.id]});if(S.m>=0&&MODELS[S.m].stock<1)S.m=-1;drawCovers();render()}).catch(()=>{});
+const total=()=>PRICE[S.sides]*S.qty+SHIP[S.del];
+
+function render(){
+  const m=MODELS[S.m];
+  cvs.forEach((c,i)=>c.classList.toggle('on',i===S.m));
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('hide',+s.dataset.step!==S.step));
+  [...$('prog').children].forEach((p,i)=>p.classList.toggle('on',i<S.step));
+  $('stepNum').textContent='שלב '+S.step+' מתוך 4';$('runTotal').textContent=total()+' ₪';
+  $('back').classList.toggle('hide',S.step===1);$('next').classList.toggle('hide',S.step===4);$('send').classList.toggle('hide',S.step!==4);
+  document.querySelectorAll('.opt[data-s]').forEach(o=>o.classList.toggle('on',+o.dataset.s===S.sides));
+  document.querySelectorAll('.opt[data-d]').forEach(o=>o.classList.toggle('on',o.dataset.d===S.del));
+  $('cityBox').classList.toggle('hide',S.del!=='point');
+  document.querySelectorAll('#bkChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.b===S.bk));
+  document.querySelectorAll('[data-bp]').forEach(d=>d.classList.toggle('hide',d.dataset.bp!==S.bk));
+  document.querySelectorAll('#psChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===S.ps));
+  $('h-bk').value={photo:'תמונה',name:'שם',text:'משפט / כיתוב',psalm:'מזמור / פסוק'}[S.bk];$('h-ps').value=S.ps;
+  $('psOtherL').textContent=S.ps==='אחר'?'איזה מזמור או פסוק?':'רוצים משהו אחר? כתבו כאן (לא חובה)';
+  const dl=S.del==='point'?'נקודת איסוף · 20 ₪':'איסוף עצמי';$('sDel').textContent=dl;$('h-del').value=S.del==='point'?'משלוח לנקודת איסוף (20 ₪)':'איסוף עצמי';
+  $('backBox').classList.toggle('hide',S.sides!==2);$('frontT').classList.toggle('hide',S.sides!==2);
+  $('q').textContent=S.qty;
+  if(m){$('chosenName').textContent='סידור '+m.name;$('sModel').textContent=m.name;$('h-model').value=m.name;$('h-mid').value=m.id}
+  $('sSides').textContent=(S.sides===2?'שני צדדים':'צד אחד')+(S.qty>1?' × '+S.qty:'');$('sTotal').textContent=total()+' ₪';
+  $('h-sides').value=S.sides===2?'שני צדדים':'צד אחד';$('h-qty').value=S.qty;$('h-total').value=total()+' ₪';
+}
+function goTo(n){S.step=n;$('err').textContent='';render();const r=$('orderForm').getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)$('orderForm').scrollIntoView({behavior:'smooth',block:'start'})}
+let lbi=0;
+function openLb(i){lbi=(i+MODELS.length)%MODELS.length;const m=MODELS[lbi];$('lbImg').src=m.img;$('lbImg').alt=m.name;$('lbName').textContent=m.name;$('lbDesc').textContent=m.desc;
+  $('lbCnt').textContent=(lbi+1)+' / '+MODELS.length;$('lbPick').textContent=m.stock<1?'אזל במלאי':lbi===S.m?'✓ הסידור שבחרתם · המשך':'בחירת הסידור הזה';$('lbPick').disabled=m.stock<1;$('lb').classList.remove('hide');document.body.style.overflow='hidden'}
+function closeLb(){$('lb').classList.add('hide');document.body.style.overflow=''}
+$('covers').onclick=e=>{const b=e.target.closest('[data-m]');if(b)openLb(+b.dataset.m)};
+$('lbX').onclick=closeLb;$('lb').onclick=e=>{if(e.target===$('lb'))closeLb()};
+$('lbPrev').onclick=()=>openLb(lbi-1);$('lbNext').onclick=()=>openLb(lbi+1);
+document.addEventListener('keydown',e=>{if($('lb').classList.contains('hide'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')openLb(lbi+1);if(e.key==='ArrowRight')openLb(lbi-1)});
+let tx=null;$('lbImg').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('lbImg').addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)openLb(lbi+(d>0?1:-1));tx=null});
+$('lbPick').onclick=()=>{if(MODELS[lbi].stock<1)return;S.m=lbi;S.qty=Math.min(S.qty,MODELS[lbi].stock);render();closeLb();goTo(2)};
+document.querySelectorAll('.opt[data-s]').forEach(o=>o.onclick=()=>{S.sides=+o.dataset.s;render()});
+document.querySelectorAll('.opt[data-d]').forEach(o=>o.onclick=()=>{S.del=o.dataset.d;render()});
+$('bkChips').onclick=e=>{const c=e.target.closest('[data-b]');if(c){S.bk=c.dataset.b;render()}};
+$('psChips').onclick=e=>{const c=e.target.closest('[data-p]');if(c){S.ps=c.dataset.p;render();if(S.ps==='אחר')$('ps_other').focus()}};
+$('minus').onclick=()=>{S.qty=Math.max(1,S.qty-1);render()};
+$('plus').onclick=()=>{const mx=S.m>=0?MODELS[S.m].stock:30;if(S.qty>=mx){$('err').textContent='זה כל מה שיש כרגע במלאי מהסידור הזה';return}S.qty++;render()};
+$('back').onclick=()=>goTo(S.step-1);
+$('next').onclick=()=>{
+  if(S.step===1&&S.m<0){$('err').textContent='בחרו כריכה כדי להמשיך';return}
+  if(S.step===3&&!S.files.front){$('err').textContent='נשאר רק להעלות תמונה לצד הקדמי';return}
+  if(S.step===3&&S.sides===2){const v={photo:()=>S.files.back,name:()=>$('back_name').value.trim(),text:()=>$('back_text').value.trim(),psalm:()=>S.ps!=='אחר'||$('ps_other').value.trim()}[S.bk]();
+    if(!v){$('err').textContent={photo:'נא להעלות תמונה לצד האחורי',name:'נא לכתוב את השם לצד האחורי',text:'נא לכתוב את הכיתוב לצד האחורי',psalm:'נא לכתוב איזה מזמור או פסוק'}[S.bk];return}}
+  goTo(S.step+1);
+};
+document.querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=()=>{const f=inp.files[0],s=inp.dataset.side;if(!f)return;S.files[s]=f;$('err').textContent='';
+  const box=$('drop-'+s),th=box.querySelector('.th');th.style.backgroundImage=`url(${URL.createObjectURL(f)})`;th.textContent='';box.querySelector('b').textContent='התמונה נבחרה ✓';box.querySelector('small').textContent='לחיצה להחלפה'});
+
+function shrink(file){return new Promise(res=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,2200/Math.max(im.width,im.height));if(sc===1&&file.size<3e6){res(file);return}
+  const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  c.toBlob(b=>res(b?new File([b],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file),'image/jpeg',.88)};im.onerror=()=>res(file);im.src=URL.createObjectURL(file)})}
+
+$('orderForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('err').textContent='';
+  if(S.step!==4)return;
+  if(!$('name').value.trim()||!$('phone').value.trim()){$('err').textContent='נא למלא שם וטלפון';return}
+  if(S.del==='point'&&!$('city').value.trim()){$('err').textContent='נא לכתוב עיר למשלוח';return}
+  const btn=$('send');btn.disabled=true;btn.textContent='שולחת…';
+  try{
+    const fd=new FormData(e.target);
+    for(const s of ['front','back']){fd.delete('photo_'+s);if(S.files[s]&&(s==='front'||(S.sides===2&&S.bk==='photo'))){const f=await shrink(S.files[s]);fd.append('photo_'+s,f,f.name)}}
+    const keep={photo:['line_back'],name:['back_name','back_name_line'],text:['back_text'],psalm:['back_psalm','back_psalm_other']};
+    ['line_back','back_name','back_name_line','back_text','back_psalm','back_psalm_other','back_type'].forEach(k=>{if(S.sides!==2||(k!=='back_type'&&!keep[S.bk].includes(k)))fd.set(k,'')});
+    const r=await fetch('/',{method:'POST',body:fd});if(!r.ok)throw new Error(r.status);
+    const pay=PAY[S.sides+(S.del==='point'?'point':'')];$('payBtn').href=pay;
+    if(S.qty>1||pay.startsWith('PASTE')){$('payBtn').classList.add('hide');$('doneText').textContent='התמונה והפרטים הגיעו אליי. אשלח לכם בוואטסאפ קישור לתשלום והדמיה לאישור.'}
+    $('waBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent('היי טלאור, שלחתי עכשיו הזמנה לסידור בחריטה אישית ♡ ('+$('name').value.trim()+')');
+    $('wizard').classList.add('hide');$('done').classList.remove('hide');
+  }catch(err){
+    /* if the form can't be sent (no internet, or this is not the live Netlify site): finish the order on WhatsApp instead */
+    const m=MODELS[S.m],L=['שלום טלאור, אני רוצה להזמין סידור בחריטה אישית ♡','','כריכה: '+(m?m.name:''),'חריטה: '+(S.sides===2?'שני צדדים':'צד אחד'),'משפט קדמי: '+($('line_front').value.trim()||'—')];
+    if(S.sides===2){const bk={photo:'תמונה'+($('line_back').value.trim()?' + '+$('line_back').value.trim():''),name:'שם: '+$('back_name').value.trim()+($('back_name2').value.trim()?' · '+$('back_name2').value.trim():''),text:'כיתוב: '+$('back_text').value.trim(),psalm:(S.ps==='אחר'?$('ps_other').value.trim():S.ps+($('ps_other').value.trim()?' ('+$('ps_other').value.trim()+')':''))}[S.bk];L.push('צד אחורי: '+bk)}
+    L.push('כמות: '+S.qty,'משלוח: '+(S.del==='point'?'נקודת איסוף, '+$('city').value.trim():'איסוף עצמי'),'סה״כ: '+total()+' ₪','','שם: '+$('name').value.trim(),'טלפון: '+$('phone').value.trim());
+    if($('notes').value.trim())L.push('הערות: '+$('notes').value.trim());
+    L.push('','מצרפת כאן את התמונה');
+    $('waBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n'));$('waBtn').textContent='שליחת ההזמנה בוואטסאפ';$('waBtn').className='btn';$('waBtn').style.marginTop='18px';
+    const pay=PAY[S.sides+(S.del==='point'?'point':'')];
+    if(S.qty>1||pay.startsWith('PASTE')){$('payBtn').classList.add('hide')}else{$('payBtn').href=pay;$('payBtn').className='lnk';$('payBtn').textContent='ולתשלום מאובטח לחצו כאן'}
+    $('doneH').textContent='עוד צעד קטן';
+    $('doneText').textContent='לחצו לשליחת ההזמנה אליי בוואטסאפ, וצרפו שם את התמונה. אחזור אליכם עם הדמיה לאישור.';
+    $('done').insertBefore($('waBtn'),$('payBtn'));
+    $('wizard').classList.add('hide');$('done').classList.remove('hide');
+  }
+});
+render();
+}
+</script>
+</body>
+</html>
