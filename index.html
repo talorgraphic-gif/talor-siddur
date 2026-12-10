@@ -416,6 +416,7 @@ $('orderForm').addEventListener('submit',async e=>{
     if(S.qty>1||pay.startsWith('PASTE')){$('payBtn').classList.add('hide');$('doneText').textContent='התמונה והפרטים הגיעו אליי. אשלח לכם בוואטסאפ קישור לתשלום והדמיה לאישור.'}
     $('waBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent('היי טלאור, שלחתי עכשיו הזמנה לסידור בחריטה אישית ♡ ('+$('name').value.trim()+')');
     $('wizard').classList.add('hide');$('done').classList.remove('hide');$('heroBox').classList.add('hide');scrollTo({top:0,behavior:'smooth'});
+    try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'siddur-order-sent',title:'הזמנת סידור נשלחה',event:true})}catch(_){}
   }catch(err){
     /* if the form can't be sent (no internet, or this is not the live Netlify site): finish the order on WhatsApp instead */
     const m=MODELS[S.m],L=['שלום טלאור, אני רוצה להזמין סידור בחריטה אישית ♡','','כריכה: '+(m?m.name:''),'חריטה: '+(S.sides===2?'שני צדדים':'צד אחד'),'משפט קדמי: '+($('line_front').value.trim()||'—')];
@@ -435,5 +436,7 @@ $('orderForm').addEventListener('submit',async e=>{
 render();
 }
 </script>
+<script>window.goatcounter={path:function(p){return '/siddur'+p}}</script>
+<script data-goatcounter="https://talordesign.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
